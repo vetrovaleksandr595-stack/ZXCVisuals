@@ -1251,6 +1251,444 @@
       line-height: 1.65;
     }
 
+    /* Pricing Section */
+    .currency-switcher-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .currency-switcher {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35), 0 0 20px rgba(var(--primary-rgb), 0.16);
+    }
+
+    .currency-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .currency-btn.active {
+      background: var(--gradient);
+      color: #fff;
+      box-shadow: 0 4px 18px var(--glow-primary);
+    }
+
+    .currency-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .pricing-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 22px 24px;
+      border-radius: var(--radius-lg);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      transition: transform 0.32s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-glow);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 28px rgba(var(--primary-rgb), 0.2);
+    }
+
+    .pricing-card.featured {
+      background: linear-gradient(165deg, rgba(var(--primary-rgb), 0.22) 0%, rgba(14, 16, 26, 0.88) 55%);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(var(--primary-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .pricing-card.featured:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), 0 0 46px rgba(var(--primary-rgb), 0.45);
+    }
+
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--gradient);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px var(--glow-primary);
+    }
+
+    .pricing-tier-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 8px;
+      transition: color var(--transition-theme);
+    }
+
+    html[data-theme="red"] .pricing-tier-label {
+      color: #FF4D6A;
+    }
+
+    .pricing-card h3 {
+      font-size: 1.22rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+
+    .pricing-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .price-amount {
+      font-size: 2.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.1;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .price-period {
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .pricing-sub {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 18px;
+      min-height: 1.2em;
+    }
+
+    .pricing-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .pricing-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .pricing-features li svg {
+      width: 16px;
+      height: 16px;
+      color: var(--secondary);
+      flex-shrink: 0;
+      margin-top: 2px;
+      transition: color var(--transition-theme);
+    }
+
+    html[data-theme="red"] .pricing-features li svg {
+      color: #FF4D6A;
+    }
+
+    .pricing-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* Payment Methods Bar */
+    .payment-bar {
+      margin-top: 30px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .payment-bar-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .payment-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.2s ease;
+    }
+
+    .pay-badge:hover {
+      border-color: var(--border-glow);
+      background: rgba(var(--primary-rgb), 0.14);
+      transform: translateY(-2px);
+    }
+
+    .pay-badge svg {
+      width: 16px;
+      height: 16px;
+      color: var(--secondary);
+      flex-shrink: 0;
+      transition: color var(--transition-theme);
+    }
+
+    html[data-theme="red"] .pay-badge svg {
+      color: #FF4D6A;
+    }
+
+    /* Purchase Modal */
+    .modal-card.purchase-card {
+      max-width: 520px;
+      text-align: left;
+    }
+
+    .purchase-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(var(--primary-rgb), 0.14);
+      border: 1px solid var(--border-glow);
+      margin-bottom: 18px;
+    }
+
+    .purchase-summary-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .purchase-summary-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .purchase-summary-price {
+      font-size: 1.45rem;
+      font-weight: 900;
+      background: var(--gradient-text);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .modal-section-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 9px;
+    }
+
+    .pay-methods-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    .pay-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.22s ease;
+    }
+
+    .pay-option:hover {
+      border-color: var(--border-glow);
+      color: var(--text);
+    }
+
+    .pay-option.active {
+      border-color: var(--primary);
+      background: rgba(var(--primary-rgb), 0.2);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(var(--primary-rgb), 0.28);
+    }
+
+    .pay-option-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .pay-option.active .pay-option-dot {
+      border-color: var(--secondary);
+      background: var(--secondary);
+      box-shadow: 0 0 8px var(--secondary);
+    }
+
+    html[data-theme="red"] .pay-option.active .pay-option-dot {
+      border-color: #FF4D6A;
+      background: #FF4D6A;
+      box-shadow: 0 0 8px #FF4D6A;
+    }
+
+    .purchase-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      margin-bottom: 16px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .purchase-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(var(--primary-rgb), 0.28);
+    }
+
+    .checkout-confirm {
+      display: none;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(39, 201, 63, 0.12);
+      border: 1px solid rgba(39, 201, 63, 0.42);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #DDFCE2;
+      line-height: 1.5;
+    }
+
+    .checkout-confirm.visible {
+      display: block;
+    }
+
+    .checkout-confirm strong {
+      color: #fff;
+    }
+
+    .demo-footnote {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .demo-text-link {
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(255, 255, 255, 0.22);
+      transition: color 0.25s ease, text-decoration-color 0.25s ease;
+    }
+
+    .demo-text-link:hover {
+      color: var(--text-muted);
+      text-decoration-color: var(--border-glow);
+    }
+
+    @media (max-width: 980px) {
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .pricing-grid,
+      .pay-methods-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .currency-btn {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+    }
+
     /* Footer */
     .site-footer {
       margin-top: 40px;
@@ -1565,6 +2003,7 @@
         </a>
 
         <nav class="nav-links" aria-label="Основная навигация">
+          <a href="#pricing">Тарифы</a>
           <a href="#features">Возможности</a>
           <a href="#gallery">Галерея</a>
           <a href="#install">Установка</a>
@@ -1601,6 +2040,7 @@
       </div>
 
       <div class="mobile-drawer" id="mobile-drawer">
+        <a href="#pricing" class="mobile-nav-link">Тарифы</a>
         <a href="#features" class="mobile-nav-link">Возможности</a>
         <a href="#gallery" class="mobile-nav-link">Галерея</a>
         <a href="#install" class="mobile-nav-link">Установка</a>
@@ -1635,33 +2075,20 @@
             </p>
 
             <div class="hero-buttons">
-              <a
-                href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/ZXC_Launcher.exe"
-                class="btn-shimmer btn-primary"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="#pricing" class="btn-shimmer btn-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
                 </svg>
-                <span>Скачать ZXC Launcher (v2.0 • Windows x64)</span>
+                <span>Выбрать тариф</span>
               </a>
 
-              <a
-                href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/zxcvisuals-1.0.0.jar"
-                class="btn-shimmer btn-secondary"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href="#features" class="btn-shimmer btn-secondary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                  <polyline points="14 2 14 8 20 8"/>
-                  <path d="M12 18v-6"/>
-                  <path d="M9 15l3 3 3-3"/>
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 8 16 12 12 16"/>
+                  <line x1="8" y1="12" x2="16" y2="12"/>
                 </svg>
-                <span>Скачать только мод (.jar)</span>
+                <span>Узнать возможности</span>
               </a>
             </div>
 
@@ -1750,6 +2177,173 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing Section -->
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="section-header reveal">
+            <span class="section-eyebrow">Полный доступ</span>
+            <h2 class="section-title">Тарифы и покупка доступа</h2>
+            <p class="section-desc">Выбери подходящий тариф и получи мгновенный доступ ко всем визуальным модулям ZXCVisuals и обновлениям лаунчера.</p>
+          </div>
+
+          <div class="currency-switcher-wrap reveal">
+            <div class="currency-switcher" role="group" aria-label="Переключатель валюты">
+              <button type="button" class="currency-btn active" data-currency="UAH" aria-pressed="true">🇺🇦 Гривны (UAH)</button>
+              <button type="button" class="currency-btn" data-currency="RUB" aria-pressed="false">🇷🇺 Рубли (RUB)</button>
+            </div>
+          </div>
+
+          <div class="pricing-grid">
+            <!-- Tier 1: 30 days -->
+            <article class="pricing-card reveal">
+              <span class="pricing-tier-label">Старт</span>
+              <h3>30 дней</h3>
+              <div class="pricing-price">
+                <span class="price-amount" data-price-uah="99 грн" data-price-rub="250 ₽">99 грн</span>
+                <span class="price-period">/ мес</span>
+              </div>
+              <div class="pricing-sub">Полный доступ на 1 месяц</div>
+              <ul class="pricing-features">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Все визуалы: Jump Circles, Hit Particles, Player Trail</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Полное ClickGUI и настройка ViewModel</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Автообновления ZXC Launcher</span>
+                </li>
+              </ul>
+              <button
+                type="button"
+                class="btn-shimmer btn-secondary pricing-btn buy-btn"
+                data-plan-name="30 дней"
+                data-plan-desc="Полный доступ ко всем визуалам на 30 дней"
+                data-uah="99 грн"
+                data-rub="250 ₽"
+              >
+                Купить
+              </button>
+            </article>
+
+            <!-- Tier 2: 90 days (Featured) -->
+            <article class="pricing-card featured reveal">
+              <span class="pricing-badge">Хит продаж</span>
+              <span class="pricing-tier-label">Выгода</span>
+              <h3>90 дней</h3>
+              <div class="pricing-price">
+                <span class="price-amount" data-price-uah="169 грн" data-price-rub="420 ₽">169 грн</span>
+                <span class="price-period">/ 3 мес</span>
+              </div>
+              <div class="pricing-sub">Экономия более 40%</div>
+              <ul class="pricing-features">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Всё из тарифа на 30 дней</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Приоритетная поддержка в Discord</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Ранний доступ к бета-версиям и новым эффектам</span>
+                </li>
+              </ul>
+              <button
+                type="button"
+                class="btn-shimmer btn-primary pricing-btn buy-btn"
+                data-plan-name="90 дней"
+                data-plan-desc="Всё из 30 дней + приоритетная поддержка и бета-доступ"
+                data-uah="169 грн"
+                data-rub="420 ₽"
+              >
+                Купить
+              </button>
+            </article>
+
+            <!-- Tier 3: Lifetime -->
+            <article class="pricing-card reveal">
+              <span class="pricing-tier-label">Максимум</span>
+              <h3>Навсегда (Lifetime)</h3>
+              <div class="pricing-price">
+                <span class="price-amount" data-price-uah="399 грн" data-price-rub="990 ₽">399 грн</span>
+                <span class="price-period">/ навсегда</span>
+              </div>
+              <div class="pricing-sub">Один платёж — без продлений</div>
+              <ul class="pricing-features">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Вечный доступ без подписок и продлений</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Эксклюзивная роль в Discord</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>Кастомные пресеты и ранние релизы</span>
+                </li>
+              </ul>
+              <button
+                type="button"
+                class="btn-shimmer btn-secondary pricing-btn buy-btn"
+                data-plan-name="Навсегда (Lifetime)"
+                data-plan-desc="Вечный доступ + эксклюзивная роль в Discord и пресеты"
+                data-uah="399 грн"
+                data-rub="990 ₽"
+              >
+                Купить
+              </button>
+            </article>
+          </div>
+
+          <!-- Supported Payment Methods Bar -->
+          <div class="payment-bar reveal">
+            <span class="payment-bar-title">Поддерживаемые способы оплаты</span>
+            <div class="payment-badges">
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                Visa
+              </span>
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>
+                Mastercard
+              </span>
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                СБП
+              </span>
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+                Монобанк
+              </span>
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 12h10"/></svg>
+                Приват24
+              </span>
+              <span class="pay-badge">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9h6M12 9v7"/></svg>
+                USDT
+              </span>
+            </div>
+          </div>
+
+          <div class="demo-footnote reveal">
+            <a
+              href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/zxcvisuals-1.0.0.jar"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="demo-text-link"
+            >Попробовать бесплатную Demo-версию (.jar)</a>
+            <span> · </span><a href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/ZXC_Launcher.zip" target="_blank" rel="noopener noreferrer" class="demo-text-link">Скачать лаунчер (.zip)</a>
           </div>
         </div>
       </section>
@@ -1956,7 +2550,7 @@
                 <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               <div class="faq-a">
-                <div class="faq-a-inner">Конечно! Скачай файл <code>zxcvisuals-1.0.0.jar</code> на главном экране и помести его в папку <code>mods</code> установленной сборки Fabric 1.21.1 вместе с актуальным Fabric API.</div>
+                <div class="faq-a-inner">Конечно! Скачай демо-файл <code>zxcvisuals-1.0.0.jar</code> по ссылке под тарифами и помести его в папку <code>mods</code> установленной сборки Fabric 1.21.1 вместе с актуальным Fabric API.</div>
               </div>
             </div>
 
@@ -2035,6 +2629,54 @@
     <div class="modal-card lightbox">
       <button type="button" class="modal-close" id="close-lightbox-modal" aria-label="Закрыть">&times;</button>
       <img id="lightbox-img" src="" alt="" />
+    </div>
+  </div>
+
+  <!-- Purchase Modal -->
+  <div class="modal-backdrop" id="purchase-modal" role="dialog" aria-modal="true" aria-labelledby="purchase-modal-title">
+    <div class="modal-card purchase-card">
+      <button type="button" class="modal-close" id="close-purchase-modal" aria-label="Закрыть">&times;</button>
+      <h3 id="purchase-modal-title" style="margin-bottom:4px;">Оформление доступа</h3>
+      <p style="margin-bottom:16px;">Выбери удобный способ оплаты — ключ активации придёт моментально после подтверждения.</p>
+
+      <div class="purchase-summary">
+        <div>
+          <div class="purchase-summary-name" id="modal-plan-name">90 дней</div>
+          <div class="purchase-summary-meta" id="modal-plan-desc">Всё из 30 дней + приоритетная поддержка</div>
+        </div>
+        <div class="purchase-summary-price" id="modal-plan-price">169 грн</div>
+      </div>
+
+      <span class="modal-section-label">Способ оплаты</span>
+      <div class="pay-methods-grid" id="pay-methods-grid">
+        <button type="button" class="pay-option active" data-method="Visa">
+          <span class="pay-option-dot"></span><span>Visa</span>
+        </button>
+        <button type="button" class="pay-option" data-method="Mastercard">
+          <span class="pay-option-dot"></span><span>Mastercard</span>
+        </button>
+        <button type="button" class="pay-option" data-method="Apple Pay / Google Pay">
+          <span class="pay-option-dot"></span><span>Apple Pay / Google Pay</span>
+        </button>
+        <button type="button" class="pay-option" data-method="СБП">
+          <span class="pay-option-dot"></span><span>СБП</span>
+        </button>
+        <button type="button" class="pay-option" data-method="Монобанк / Приват24">
+          <span class="pay-option-dot"></span><span>Монобанк / Приват24</span>
+        </button>
+        <button type="button" class="pay-option" data-method="Криптовалюта (USDT)">
+          <span class="pay-option-dot"></span><span>Криптовалюта (USDT)</span>
+        </button>
+      </div>
+
+      <label class="modal-section-label" for="buyer-contact">Discord или Email для получения ключа</label>
+      <input type="text" id="buyer-contact" class="purchase-input" placeholder="Например: @vetrovaleksandr595-stack или name@mail.com" maxlength="80" />
+
+      <div class="checkout-confirm" id="checkout-confirm"></div>
+
+      <button type="button" class="btn-shimmer btn-primary" id="confirm-purchase-btn" style="width:100%;">
+        Перейти к оплате и получению ключа
+      </button>
     </div>
   </div>
 
@@ -2535,7 +3177,97 @@
         if (e.key === 'Escape') {
           discordModal.classList.remove('open');
           lightboxModal.classList.remove('open');
+          purchaseModal.classList.remove('open');
         }
+      });
+
+      /* ================= PRICING CURRENCY & PURCHASE MODAL ================= */
+      let currentCurrency = 'UAH';
+      let selectedPlan = null;
+      let selectedPayMethod = 'Visa';
+
+      const purchaseModal = document.getElementById('purchase-modal');
+      const modalPlanName = document.getElementById('modal-plan-name');
+      const modalPlanDesc = document.getElementById('modal-plan-desc');
+      const modalPlanPrice = document.getElementById('modal-plan-price');
+      const buyerContactInput = document.getElementById('buyer-contact');
+      const checkoutConfirm = document.getElementById('checkout-confirm');
+      const confirmPurchaseBtn = document.getElementById('confirm-purchase-btn');
+
+      function updateCurrencyUI(currency) {
+        currentCurrency = currency === 'RUB' ? 'RUB' : 'UAH';
+        document.querySelectorAll('.currency-btn').forEach(btn => {
+          const isActive = btn.getAttribute('data-currency') === currentCurrency;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
+        });
+        document.querySelectorAll('.price-amount').forEach(el => {
+          el.textContent = currentCurrency === 'RUB'
+            ? el.getAttribute('data-price-rub')
+            : el.getAttribute('data-price-uah');
+        });
+        if (selectedPlan) {
+          modalPlanPrice.textContent = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
+        }
+      }
+
+      document.querySelectorAll('.currency-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const curr = btn.getAttribute('data-currency');
+          updateCurrencyUI(curr);
+          showToast(curr === 'UAH' ? 'Валюта: Гривны (UAH)' : 'Валюта: Рубли (RUB)');
+        });
+      });
+
+      document.querySelectorAll('.buy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPlan = {
+            name: btn.getAttribute('data-plan-name'),
+            desc: btn.getAttribute('data-plan-desc'),
+            uah: btn.getAttribute('data-uah'),
+            rub: btn.getAttribute('data-rub')
+          };
+          modalPlanName.textContent = `Тариф: ${selectedPlan.name}`;
+          modalPlanDesc.textContent = selectedPlan.desc;
+          modalPlanPrice.textContent = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
+          checkoutConfirm.classList.remove('visible');
+          checkoutConfirm.innerHTML = '';
+          confirmPurchaseBtn.textContent = 'Перейти к оплате и получению ключа';
+          purchaseModal.classList.add('open');
+        });
+      });
+
+      document.querySelectorAll('#pay-methods-grid .pay-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#pay-methods-grid .pay-option').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedPayMethod = btn.getAttribute('data-method');
+          checkoutConfirm.classList.remove('visible');
+        });
+      });
+
+      const closePurchaseModal = () => purchaseModal.classList.remove('open');
+      document.getElementById('close-purchase-modal').addEventListener('click', closePurchaseModal);
+      purchaseModal.addEventListener('click', e => {
+        if (e.target === purchaseModal) closePurchaseModal();
+      });
+
+      confirmPurchaseBtn.addEventListener('click', () => {
+        if (!selectedPlan) return;
+        const contact = buyerContactInput.value.trim();
+        if (!contact) {
+          buyerContactInput.focus();
+          showToast('Укажи Discord или Email для получения ключа');
+          return;
+        }
+        const price = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
+        const orderId = 'ZXC-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+        checkoutConfirm.innerHTML =
+          `Заказ <strong>${orderId}</strong> сформирован.<br>` +
+          `Тариф: <strong>${selectedPlan.name}</strong> (${price}) • Оплата: <strong>${selectedPayMethod}</strong>.<br>` +
+          `После перевода ключ будет отправлен на <strong>${contact.replace(/[<>&"']/g, '')}</strong> через нашего бота в Discord.`;
+        checkoutConfirm.classList.add('visible');
+        showToast(`Заказ ${orderId} готов к оплате`);
       });
 
       /* ================= SCROLL REVEAL ================= */
