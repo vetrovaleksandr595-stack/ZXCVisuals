@@ -1,7 +1,195 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Личный кабинет — ZXCVisuals</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b12;color:#f5f3fa;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(500px,100%);padding:30px;border:1px solid #65275f;border-radius:20px;background:#15131d}h1{margin:0 0 8px}p{color:#b7b1c3}label{display:block;font-size:.85rem;margin:14px 0 6px;color:#c8c0d1}input,button{width:100%;border-radius:10px;padding:12px 14px;font:inherit}input{border:1px solid #393142;background:#0f0d15;color:white}button{margin-top:16px;border:0;background:linear-gradient(110deg,#a02095,#e03e59);color:white;font-weight:700;cursor:pointer}.hidden{display:none}code{display:block;background:#0c0a11;border:1px solid #33283a;padding:12px;border-radius:10px;word-break:break-all;color:#fff}a{color:#e7a8ee}</style></head><body><main class="card"><h1>Личный кабинет</h1><p>Управляйте доступом ZXCVisuals и скачайте лаунчер.</p><section id="login"><label>Email</label><input id="email" type="email" autocomplete="username"><label>Пароль</label><input id="password" type="password" autocomplete="current-password"><button id="login-btn">Войти</button></section><section id="reset" class="hidden"><label>Новый пароль (не менее 12 символов)</label><input id="new-password" type="password" autocomplete="new-password"><button id="reset-btn">Задать пароль</button></section><section id="profile" class="hidden"></section><script>
-function $(id){return document.getElementById(id)}
-function showProfile(account){$('#login').classList.add('hidden');$('#profile').classList.remove('hidden');const summary=document.createElement('p');summary.textContent=`Аккаунт: ${account.email} · Тариф: ${account.tariff==='forever'?'Навсегда':account.tariff+' дней'}`;const label=document.createElement('p');label.textContent='Лицензионный ключ';const code=document.createElement('code');code.textContent=account.license_key||'Ключ ещё не назначен';const link=document.createElement('a');link.href='https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/ZXC_Launcher.zip';link.textContent='Скачать лаунчер';const line=document.createElement('p');line.append(link);$('#profile').replaceChildren(summary,label,code,line)}
-$('#login-btn').onclick=async()=>{const response=await fetch('/api/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('#email').value,password:$('#password').value})});const data=await response.json();if(!response.ok){alert(data.error);return}showProfile(data.account)};
-const hash=new URLSearchParams(location.hash.slice(1));const recoveryToken=hash.get('access_token');if(hash.get('type')==='recovery'&&recoveryToken){$('#login').classList.add('hidden');$('#reset').classList.remove('hidden');$('#reset-btn').onclick=async()=>{const response=await fetch('/api/account/set-password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_token:recoveryToken,password:$('#new-password').value})});const data=await response.json();if(!response.ok){alert(data.error);return}history.replaceState(null,'',location.pathname);alert('Пароль задан. Теперь войдите в кабинет.');$('#reset').classList.add('hidden');$('#login').classList.remove('hidden')}}
-</script></main></body></html>
+<!doctype html>
+<html lang="ru" data-theme="purple">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Личный кабинет — ZXCVisuals</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js"></script>
+  <style>
+    .overview { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+    .plan-name { margin: 6px 0 2px; font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; line-height: 1.15; }
+    .downloads { display: grid; gap: 10px; margin-top: 14px; }
+    .key-item { display: grid; gap: 12px; padding: 18px 0; border-top: 1px solid var(--border); }
+    .key-item:first-child { border-top: 0; padding-top: 6px; }
+    .key-item:last-child { padding-bottom: 0; }
+    .claim { display: flex; gap: 10px; margin-top: 12px; }
+    .claim .zx-input { margin: 0; flex: 1; min-width: 0; }
+    @media (max-width: 760px) { .overview { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .claim { flex-direction: column; } .key-actions .zx-btn { flex: 1 1 100%; } }
+  </style>
+</head>
+<body class="zx-page">
+  <header class="zx-top">
+    <div class="zx-wrap">
+      <a class="zx-brand" href="/">ZXC VISUALS</a>
+      <div class="theme-switcher" role="group" aria-label="Тема сайта">
+        <button type="button" class="theme-btn" data-set-theme="purple"><span class="dot"></span>Фиолетовый неон</button>
+        <button type="button" class="theme-btn" data-set-theme="red"><span class="dot"></span>Красный ZXC</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="zx-wrap zx-main">
+    <p class="zx-sub" id="loading">Загружаем кабинет…</p>
+
+    <section class="zx-card zx-narrow" id="auth" hidden>
+      <h1>Личный кабинет</h1>
+      <p class="zx-sub" style="margin:6px 0 20px">Ключи, срок подписки и загрузки.</p>
+      <div id="auth-box"></div>
+    </section>
+
+    <section class="zx-card zx-narrow" id="reset" hidden>
+      <h1>Новый пароль</h1>
+      <form id="reset-form" style="margin-top:18px" novalidate>
+        <label class="zx-label" for="new-password">Пароль (не менее 8 символов)</label>
+        <input class="zx-input" id="new-password" type="password" autocomplete="new-password" maxlength="72">
+        <p class="zx-msg" id="reset-msg" role="alert"></p>
+        <button class="zx-btn primary wide" type="submit">Сохранить пароль</button>
+      </form>
+    </section>
+
+    <section class="zx-card zx-narrow" id="failed" hidden>
+      <h1>Кабинет недоступен</h1>
+      <p class="zx-sub" id="failed-text" style="margin:8px 0 18px"></p>
+      <button class="zx-btn" type="button" onclick="location.reload()">Повторить</button>
+    </section>
+
+    <div class="zx-stack" id="dashboard" hidden>
+      <div class="zx-row zx-between">
+        <div>
+          <h1 id="user-email"></h1>
+          <p class="zx-sub" id="user-since"></p>
+        </div>
+        <button class="zx-btn quiet" type="button" id="logout">Выйти</button>
+      </div>
+
+      <div class="overview">
+        <section class="zx-card">
+          <h2>Текущий тариф</h2>
+          <p class="plan-name" id="plan-name"></p>
+          <p class="zx-sub" id="plan-left"></p>
+          <a class="zx-btn primary" href="/#pricing" id="plan-buy" style="margin-top:18px"></a>
+        </section>
+        <section class="zx-card">
+          <h2>Загрузки</h2>
+          <p class="zx-sub">Всегда последний релиз.</p>
+          <div class="downloads">
+            <a class="zx-btn primary" href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/ZXC_Launcher.zip">Скачать ZXC_Launcher.zip</a>
+            <a class="zx-btn" href="https://github.com/vetrovaleksandr595-stack/ZXCVisuals/releases/latest/download/zxcvisuals-1.0.0.jar">Скачать zxcvisuals-1.0.0.jar</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="zx-card">
+        <h2>Мои ключи</h2>
+        <div id="keys"></div>
+      </section>
+
+      <section class="zx-card">
+        <h2>Добавить ключ</h2>
+        <p class="zx-sub">Купили без входа в аккаунт? Вставьте ключ, и он появится в кабинете.</p>
+        <form class="claim" id="claim-form">
+          <input class="zx-input" id="claim-key" aria-label="Лицензионный ключ" placeholder="ZXC30-…" autocomplete="off" spellcheck="false">
+          <button class="zx-btn" type="submit">Добавить</button>
+        </form>
+        <p class="zx-msg" id="claim-msg" role="alert" style="margin-top:10px"></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const { el, api, toast, copy, date, timeLeft, TARIFFS } = ZXC;
+      const $ = id => document.getElementById(id);
+      const screens = ['loading', 'auth', 'reset', 'failed', 'dashboard'];
+      const show = name => screens.forEach(id => { $(id).hidden = id !== name; });
+      const STATUS = { active: 'Активен', expired: 'Истёк', revoked: 'Заблокирован' };
+
+      function keyItem(item) {
+        const reset = el('button', { type: 'button', className: 'zx-btn small', textContent: 'Сбросить привязку ПК (HWID Reset)' });
+        let hint = 'Ключ привязан к ПК. Сброс доступен раз в 7 дней.';
+        if (item.status === 'revoked') hint = 'Ключ заблокирован. Напишите в поддержку.';
+        else if (item.next_reset_at) hint = `Следующий сброс доступен ${date(item.next_reset_at, true)}.`;
+        else if (!item.hwid_bound) hint = 'Ключ пока не привязан к ПК, сбрасывать нечего.';
+        reset.disabled = item.status === 'revoked' || !item.hwid_bound || Boolean(item.next_reset_at);
+        reset.onclick = async () => {
+          if (!confirm('Отвязать ключ от текущего ПК? Следующий сброс будет доступен через 7 дней.')) return;
+          reset.disabled = true;
+          try { await api('account/hwid-reset', { key_id: item.id }); toast('Привязка сброшена'); } catch (error) { toast(error.message); }
+          load();
+        };
+        const until = item.expires_at ? `до ${date(item.expires_at)}` : 'без срока';
+        return el('article', { className: 'key-item' },
+          el('div', { className: 'zx-row' },
+            el('strong', { textContent: TARIFFS[item.tariff] }),
+            el('span', { className: `zx-pill ${item.status}`, textContent: STATUS[item.status] }),
+            el('span', { className: 'zx-sub', textContent: `Выдан ${date(item.created_at)}, ${until}` })),
+          el('code', { className: 'zx-key', textContent: item.key }),
+          el('div', { className: 'zx-row key-actions' },
+            el('button', { type: 'button', className: 'zx-btn primary small', textContent: 'Скопировать ключ', onclick: () => copy(item.key, 'Ключ скопирован') }),
+            reset),
+          el('p', { className: 'zx-sub', textContent: hint }));
+      }
+
+      function render(account) {
+        $('user-email').textContent = account.email;
+        $('user-since').textContent = `Аккаунт создан ${date(account.created_at)}`;
+        const plan = account.plan;
+        $('plan-name').textContent = plan ? TARIFFS[plan.tariff] : 'Нет активного тарифа';
+        $('plan-left').textContent = !plan ? 'Выберите тариф, и ключ появится здесь сразу после оплаты.'
+          : plan.expires_at ? `Осталось ${timeLeft(plan.expires_at)} Действует до ${date(plan.expires_at, true)}.` : 'Без ограничения по времени.';
+        $('plan-buy').textContent = plan ? 'Купить ещё ключ' : 'Выбрать тариф';
+        $('keys').replaceChildren(...(account.keys.length ? account.keys.map(keyItem)
+          : [el('p', { className: 'zx-sub', textContent: 'Ключей пока нет.', style: 'margin-top:8px' })]));
+        show('dashboard');
+      }
+
+      async function load() {
+        try { render(await api('account/me')); } catch (error) {
+          if (error.status === 401) { ZXC.mountAuth($('auth-box'), load); show('auth'); return; }
+          $('failed-text').textContent = error.message;
+          show('failed');
+        }
+      }
+
+      $('logout').onclick = async () => {
+        try { await api('account/logout', {}); load(); } catch (error) { toast(error.message); }
+      };
+      $('claim-form').onsubmit = async event => {
+        event.preventDefault();
+        const message = $('claim-msg');
+        message.textContent = '';
+        try {
+          await api('account/claim', { key: $('claim-key').value });
+          $('claim-key').value = '';
+          toast('Ключ добавлен');
+          load();
+        } catch (error) { message.textContent = error.message; }
+      };
+
+      const hash = new URLSearchParams(location.hash.slice(1));
+      const token = hash.get('access_token');
+      if (hash.size) history.replaceState(null, '', location.pathname);
+      if (hash.get('type') === 'recovery' && token) {
+        show('reset');
+        $('reset-form').onsubmit = async event => {
+          event.preventDefault();
+          const message = $('reset-msg');
+          message.textContent = '';
+          try {
+            await api('account/set-password', { access_token: token, password: $('new-password').value });
+            toast('Пароль сохранён');
+            load();
+          } catch (error) { message.textContent = error.message; }
+        };
+      } else {
+        if (hash.get('error')) toast('Ссылка истекла. Запросите новую через «Забыли пароль?»');
+        load();
+      }
+    })();
+  </script>
+</body>
+</html>

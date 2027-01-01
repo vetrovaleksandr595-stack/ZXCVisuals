@@ -1,128 +1,77 @@
 const crypto = require('crypto');
+const { SITE_URL, PLANS, HttpError, rest, handler, jsonBody, parseEmail, limit, currentUser } = require('./_lib');
+const { makeKey } = require('./_keygen');
+const { sign, configured } = require('./_wayforpay');
 
-const SITE_URL = 'https://zxcvisuals-three.vercel.app';
-const PLANS = Object.freeze({
-  '30': { name: 'ZXCVisuals — 30 дней', amount: 9900 },
-  '90': { name: 'ZXCVisuals — 90 дней', amount: 16900 },
-  forever: { name: 'ZXCVisuals — Lifetime', amount: 39900 },
-});
+module.exports = handler('POST', async (req, res) => {
+  const body = jsonBody(req);
+  const tariff = String(body.tariff || '');
+  const displayCurrency = String(body.currency || 'UAH').toUpperCase();
+  const contact = String(body.contact || body.email || '').trim();
+  const email = parseEmail(contact);
 
-function send(res, status, body) { return res.status(status).json(body); }
+  if (!Object.hasOwn(PLANS, tariff)) throw new HttpError(400, 'Выберите тариф');
+  if (!['UAH', 'RUB'].includes(displayCurrency)) throw new HttpError(400, 'Доступны цены в UAH и RUB');
+  if (!email && !/^@?[a-z0-9_]{5,32}$/i.test(contact)) {
+    throw new HttpError(400, 'Укажите Email или ник в Telegram');
+  }
+  if (!configured()) throw new HttpError(503, 'Онлайн-оплата ещё не подключена. Попробуйте позже.');
+  // Не принимаем деньги, если после оплаты сервер не сможет подписать ключ.
+  try { makeKey(tariff); } catch (error) {
+    console.error('keygen preflight:', error.message);
+    throw new HttpError(503, 'Выдача ключей ещё не настроена. Попробуйте позже.');
+  }
+  await limit(req, 'pay', 20, 3600);
 
-function readBody(req) {
-  if (req.body && typeof req.body === 'object') return req.body;
-  if (typeof req.body === 'string') return JSON.parse(req.body);
-  return {};
-}
+  const plan = PLANS[tariff];
+  const user = await currentUser(req);
+  const orderId = crypto.randomUUID();
+  const orderDate = Math.floor(Date.now() / 1000);
+  // WayForPay принимает заказы в UAH; покупатель с ценой в RUB платит фиксированный эквивалент тарифа.
+  const amount = (plan.amount / 100).toFixed(2);
+  const merchant = process.env.WAYFORPAY_MERCHANT;
+  const domain = new URL(SITE_URL).hostname;
 
-function signature(secret, value) {
-  return crypto.createHmac('md5', secret).update(value, 'utf8').digest('hex');
-}
-
-async function supabase(path, options = {}) {
-  const base = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_KEY;
-  if (!base || !key) throw new Error('Supabase environment is not configured');
-  const response = await fetch(`${base.replace(/\/$/, '')}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      ...(options.headers || {}),
+  await rest('orders', {
+    method: 'POST',
+    headers: { Prefer: 'return=minimal' },
+    body: {
+      id: orderId,
+      tariff,
+      amount: plan.amount,
+      currency: 'UAH',
+      display_currency: displayCurrency,
+      display_amount: displayCurrency === 'RUB' ? plan.rub : plan.amount,
+      email,
+      contact: email || `@${contact.replace(/^@/, '')}`,
+      user_id: user ? user.id : null,
+      status: 'pending',
+      payment_provider: 'wayforpay',
+      provider_invoice_id: orderId,
     },
   });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`Supabase request failed (${response.status}): ${text.slice(0, 300)}`);
-  return text ? JSON.parse(text) : null;
-}
 
-module.exports = async function createPayment(req, res) {
-  if (req.method !== 'POST') return send(res, 405, { error: 'Method not allowed' });
-
-  try {
-    const body = readBody(req);
-    const tariff = String(body.tariff || '');
-    const currency = String(body.currency || 'UAH').toUpperCase();
-    const email = String(body.email || '').trim().toLowerCase();
-    const plan = PLANS[tariff];
-    const merchant = process.env.WAYFORPAY_MERCHANT;
-    const secret = process.env.WAYFORPAY_SECRET_KEY;
-
-    if (!plan) return send(res, 400, { error: 'Unknown tariff' });
-    if (currency !== 'UAH') return send(res, 400, { error: 'Checkout is priced and settled in UAH' });
-    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return send(res, 400, { error: 'Enter a valid email address' });
-    }
-    if (!merchant || !secret) return send(res, 503, { error: 'Payment provider is not configured' });
-
-    const orderId = crypto.randomUUID();
-    const orderDate = Math.floor(Date.now() / 1000);
-    const amount = (plan.amount / 100).toFixed(2);
-    const productName = [plan.name];
-    const productCount = [1];
-    const productPrice = [amount];
-    const merchantDomainName = new URL(SITE_URL).hostname;
-    const signString = [merchant, merchantDomainName, orderId, orderDate, amount, currency,
-      ...productName, ...productCount, ...productPrice].join(';');
-
-    await supabase('orders', {
-      method: 'POST',
-      headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        id: orderId,
-        tariff,
-        amount: plan.amount,
-        currency,
-        email,
-        status: 'pending',
-        payment_provider: 'wayforpay',
-        provider_invoice_id: orderId,
-      }),
-    });
-
-    const response = await fetch('https://api.wayforpay.com/api', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        transactionType: 'CREATE_INVOICE',
-        merchantAccount: merchant,
-        merchantAuthType: 'SimpleSignature',
-        merchantDomainName,
-        merchantSignature: signature(secret, signString),
-        apiVersion: 1,
-        language: 'UA',
-        serviceUrl: `${SITE_URL}/api/webhook`,
-        returnUrl: `${SITE_URL}/?order_id=${encodeURIComponent(orderId)}`,
-        orderReference: orderId,
-        orderDate,
-        amount,
-        currency,
-        orderTimeout: 3600,
-        productName,
-        productCount,
-        productPrice,
-        paymentSystems: 'card;googlePay;applePay',
-        clientEmail: email,
-      }),
-    });
-    const invoice = await response.json().catch(() => ({}));
-    if (!response.ok || !/^https:\/\/secure\.wayforpay\.com\//.test(invoice.invoiceUrl || '')) {
-      await supabase(`orders?id=eq.${orderId}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'failed' }),
-      }).catch(() => {});
-      console.error('WayForPay invoice rejected:', String(invoice.reason || invoice.reasonCode || response.status));
-      return send(res, 502, { error: 'Payment provider could not create an invoice' });
-    }
-
-    await supabase(`orders?id=eq.${orderId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ payment_url: invoice.invoiceUrl }),
-    });
-    return send(res, 200, { order_id: orderId, payment_url: invoice.invoiceUrl });
-  } catch (error) {
-    console.error('create-payment:', error.message);
-    return send(res, 500, { error: 'Could not create payment. Try again later.' });
-  }
-};
+  // Браузер отправляет эти поля формой POST на страницу оплаты.
+  return res.status(200).json({
+    order_id: orderId,
+    action: 'https://secure.wayforpay.com/pay',
+    fields: {
+      merchantAccount: merchant,
+      merchantAuthType: 'SimpleSignature',
+      merchantDomainName: domain,
+      merchantTransactionSecureType: 'AUTO',
+      merchantSignature: sign([merchant, domain, orderId, orderDate, amount, 'UAH', plan.name, 1, amount]),
+      orderReference: orderId,
+      orderDate,
+      amount,
+      currency: 'UAH',
+      'productName[]': plan.name,
+      'productCount[]': 1,
+      'productPrice[]': amount,
+      ...(email ? { clientEmail: email } : {}),
+      language: 'RU',
+      returnUrl: `${SITE_URL}/api/payment-return?order_id=${orderId}`,
+      serviceUrl: `${SITE_URL}/api/webhook`,
+    },
+  });
+});

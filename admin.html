@@ -1,4 +1,245 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIP-Кабинет — ZXCVisuals</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b0b12;color:#f5f3fa;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(520px,100%);padding:30px;border:1px solid #65275f;border-radius:20px;background:#15131d;box-shadow:0 20px 80px #6d1b6025}h1{font-size:1.45rem;margin:0 0 8px}p{color:#b7b1c3;margin:0 0 22px}label{display:block;font-size:.85rem;margin:14px 0 6px;color:#c8c0d1}input,select,button{width:100%;border-radius:10px;padding:12px 14px;font:inherit}input,select{border:1px solid #393142;background:#0f0d15;color:white}button{margin-top:16px;border:0;background:linear-gradient(110deg,#a02095,#e03e59);color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.6}pre{white-space:pre-wrap;word-break:break-word;background:#0c0a11;border:1px solid #33283a;padding:12px;border-radius:10px;color:#eee}.small{font-size:.8rem;color:#a99fb3}a{color:#e7a8ee}.hidden{display:none}</style></head><body><main class="card"><h1>VIP-Кабинет Разработчика</h1><p>Войдите под администраторским Email и паролем.</p><section id="login"><label>Email администратора</label><input id="admin-email" type="email" autocomplete="username"><label>Пароль</label><input id="admin-password" type="password" autocomplete="current-password"><button id="login-btn">Войти</button></section><section id="panel" class="hidden"><p>Создайте доступ пользователю. При настроенном Resend письмо уйдёт автоматически; иначе ссылка и ключ покажутся ниже один раз.</p><label>Email покупателя</label><input id="buyer-email" type="email"><label>Тариф</label><select id="tariff"><option value="30">30 дней</option><option value="90">90 дней</option><option value="forever">Навсегда</option></select><button id="issue-btn">Выдать аккаунт и ключ на Email</button><button id="logout-btn" style="background:#393142">Выйти</button></section><pre id="result" class="hidden"></pre><script>
-const $=id=>document.getElementById(id),result=$('result');$('login-btn').onclick=async()=>{const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('admin-email').value,password:$('admin-password').value})});const d=await r.json();if(!r.ok){alert(d.error);return}$('login').classList.add('hidden');$('panel').classList.remove('hidden')};$('issue-btn').onclick=async()=>{const b=$('issue-btn');b.disabled=true;try{const r=await fetch('/api/admin/issue',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:$('buyer-email').value,tariff:$('tariff').value})});const d=await r.json();if(!r.ok)throw Error(d.error);result.classList.remove('hidden');result.textContent=`Email: ${d.email}\nКлюч: ${d.key}\n${d.emailed?'Письмо отправлено через Resend.':'Одноразовая ссылка для задания пароля (передайте только покупателю): '+d.recovery_link}`;}catch(e){alert(e.message)}finally{b.disabled=false}};$('logout-btn').onclick=async()=>{await fetch('/api/admin/logout',{method:'POST'});location.reload()};
-</script></main></body></html>
+<!doctype html>
+<html lang="ru" data-theme="purple">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>VIP-кабинет разработчика — ZXCVisuals</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js"></script>
+  <style>
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { padding: 18px; }
+    .stat b { display: block; margin: 4px 0 2px; font-size: 1.7rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .tools { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; align-items: start; }
+    .tools > * { min-width: 0; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 14px 10px 0; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--text-muted); font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+    .issued { display: grid; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+    .issued dl { display: grid; gap: 8px; margin: 0; }
+    .issued dt { font-size: 0.8rem; color: var(--text-muted); }
+    .issued dd { margin: 0; }
+    .search { display: flex; gap: 10px; margin-top: 14px; }
+    .search .zx-input { margin: 0; flex: 1; min-width: 0; }
+    .found { display: grid; gap: 10px; padding: 16px 0; border-top: 1px solid var(--border); }
+    .found:first-child { border-top: 0; }
+    .found .owner { overflow-wrap: anywhere; }
+    .days { width: 84px; min-height: 36px; margin: 0; padding: 6px 10px; }
+    .zx-page .note { margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08); font-size: 0.88rem; color: #FDE9B4; }
+    @media (max-width: 900px) { .stats { grid-template-columns: 1fr 1fr; } .tools { grid-template-columns: 1fr; } }
+    @media (max-width: 420px) { .stat b { font-size: 1.35rem; } }
+  </style>
+</head>
+<body class="zx-page">
+  <header class="zx-top">
+    <div class="zx-wrap">
+      <a class="zx-brand" href="/">ZXC VISUALS</a>
+      <div class="theme-switcher" role="group" aria-label="Тема сайта">
+        <button type="button" class="theme-btn" data-set-theme="purple"><span class="dot"></span>Фиолетовый неон</button>
+        <button type="button" class="theme-btn" data-set-theme="red"><span class="dot"></span>Красный ZXC</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="zx-wrap zx-main">
+    <p class="zx-sub" id="loading">Проверяем вход…</p>
+
+    <section class="zx-card zx-narrow" id="login" hidden>
+      <h1>VIP-кабинет разработчика</h1>
+      <form id="login-form" style="margin-top:20px" novalidate>
+        <label class="zx-label" for="admin-email">Email администратора</label>
+        <input class="zx-input" id="admin-email" type="email" autocomplete="username">
+        <label class="zx-label" for="admin-password">Пароль</label>
+        <input class="zx-input" id="admin-password" type="password" autocomplete="current-password">
+        <p class="zx-msg" id="login-msg" role="alert"></p>
+        <button class="zx-btn primary wide" type="submit">Войти</button>
+      </form>
+    </section>
+
+    <div class="zx-stack" id="panel" hidden>
+      <div class="zx-row zx-between">
+        <h1>VIP-кабинет разработчика</h1>
+        <div class="zx-row">
+          <span class="zx-sub" id="updated"></span>
+          <button class="zx-btn quiet" type="button" id="refresh">Обновить</button>
+          <button class="zx-btn quiet" type="button" id="logout">Выйти</button>
+        </div>
+      </div>
+      <p class="zx-msg" id="stats-msg" role="alert" style="margin:0"></p>
+
+      <section class="stats" aria-label="Статистика">
+        <div class="zx-card stat"><span class="zx-sub">Общая выручка</span><b id="s-revenue">–</b><span class="zx-sub" id="s-revenue-30"></span></div>
+        <div class="zx-card stat"><span class="zx-sub">Оплаченные заказы</span><b id="s-orders">–</b></div>
+        <div class="zx-card stat"><span class="zx-sub">Активные пользователи</span><b id="s-active">–</b><span class="zx-sub" id="s-users"></span></div>
+        <div class="zx-card stat"><span class="zx-sub">Действующие ключи</span><b id="s-keys">–</b></div>
+      </section>
+
+      <div class="tools">
+        <section class="zx-card">
+          <h2>Выдать доступ</h2>
+          <form id="issue-form" style="margin-top:14px" novalidate>
+            <label class="zx-label" for="buyer-email">Email покупателя</label>
+            <input class="zx-input" id="buyer-email" type="email" autocomplete="off">
+            <label class="zx-label" for="tariff">Тариф</label>
+            <select class="zx-input" id="tariff">
+              <option value="30">30 дней</option>
+              <option value="90">90 дней</option>
+              <option value="forever">Навсегда</option>
+            </select>
+            <p class="zx-msg" id="issue-msg" role="alert"></p>
+            <button class="zx-btn primary wide" type="submit">Создать аккаунт и выдать ключ</button>
+          </form>
+          <div class="issued" id="issued" hidden></div>
+        </section>
+
+        <section class="zx-card">
+          <h2>Поиск ключей</h2>
+          <form class="search" id="search-form">
+            <input class="zx-input" id="query" type="search" aria-label="Ключ, Email или Telegram" placeholder="Ключ, Email или @telegram" autocomplete="off">
+            <button class="zx-btn" type="submit">Найти</button>
+          </form>
+          <p class="zx-msg" id="search-msg" role="alert" style="margin-top:10px"></p>
+          <div id="found"></div>
+          <p class="note">Текущий лаунчер проверяет ключ без обращения к серверу. Блокировка, продление и сброс HWID меняют данные на сайте, а в лаунчере заработают после подключения к /api/license.</p>
+        </section>
+      </div>
+
+      <section class="zx-card">
+        <h2>Последние 20 заказов</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Последние заказы">
+          <table>
+            <thead><tr><th>Дата</th><th>Покупатель</th><th>Тариф</th><th class="num">Сумма</th><th>Цена на сайте</th><th>Статус</th></tr></thead>
+            <tbody id="recent"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const { el, api, toast, copy, date, TARIFFS } = ZXC;
+      const $ = id => document.getElementById(id);
+      const show = name => ['loading', 'login', 'panel'].forEach(id => { $(id).hidden = id !== name; });
+      const money = (minor, currency = 'UAH') => `${(minor / 100).toLocaleString('ru-RU')} ${currency === 'RUB' ? '₽' : 'грн'}`;
+      const ORDER = { paid: 'Оплачен', pending: 'Ожидает', failure: 'Отклонён', failed: 'Ошибка', expired: 'Истёк', reversed: 'Возврат' };
+
+      // Истёкшая сессия в любом запросе возвращает на форму входа.
+      function fail(error, target) {
+        if (error.status === 401) { show('login'); return; }
+        $(target).textContent = error.message;
+      }
+
+      async function loadStats() {
+        $('stats-msg').textContent = '';
+        try {
+          const s = await api('admin/stats');
+          show('panel');
+          $('s-revenue').textContent = money(s.revenue);
+          $('s-revenue-30').textContent = `${money(s.revenue_30d)} за 30 дней`;
+          $('s-orders').textContent = s.paid_orders;
+          $('s-active').textContent = s.users_active;
+          $('s-users').textContent = `всего аккаунтов: ${s.users_total}`;
+          $('s-keys').textContent = s.keys_active;
+          $('updated').textContent = `Обновлено в ${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
+          $('recent').replaceChildren(...(s.recent.length ? s.recent.map(o => el('tr', {},
+            el('td', { textContent: date(o.created_at, true) }),
+            el('td', { textContent: o.buyer || '–' }),
+            el('td', { textContent: TARIFFS[o.tariff] }),
+            el('td', { className: 'num', textContent: money(o.amount) }),
+            el('td', { textContent: o.display_amount ? money(o.display_amount, o.display_currency) : '–' }),
+            el('td', {}, el('span', { className: `zx-pill ${o.status}`, textContent: ORDER[o.status] || o.status })),
+          )) : [el('tr', {}, el('td', { colSpan: 6, textContent: 'Заказов пока нет.' }))]));
+        } catch (error) {
+          if (error.status !== 401) show('panel');
+          fail(error, 'stats-msg');
+        }
+      }
+
+      $('login-form').onsubmit = async event => {
+        event.preventDefault();
+        $('login-msg').textContent = '';
+        try {
+          await api('admin/login', { email: $('admin-email').value, password: $('admin-password').value });
+          $('admin-password').value = '';
+          loadStats();
+        } catch (error) { $('login-msg').textContent = error.message; }
+      };
+      $('logout').onclick = async () => {
+        try { await api('admin/logout', {}); location.reload(); } catch (error) { toast(error.message); }
+      };
+      $('refresh').onclick = loadStats;
+
+      $('issue-form').onsubmit = async event => {
+        event.preventDefault();
+        const button = $('issue-form').querySelector('button');
+        $('issue-msg').textContent = '';
+        button.disabled = true;
+        try {
+          const d = await api('admin/issue', { email: $('buyer-email').value, tariff: $('tariff').value });
+          const rows = [['Email', d.email], ['Пароль', d.password || 'Аккаунт уже был, пароль прежний'], ['Тариф', TARIFFS[d.tariff]], ['Ключ', d.key]];
+          const text = [...rows.map(([name, value]) => `${name}: ${value}`), `Кабинет: ${location.origin}/account.html`].join('\n');
+          const mail = d.emailed ? 'Письмо отправлено покупателю.'
+            : d.mail_configured ? 'Письмо не отправилось. Передайте данные вручную.' : 'Resend не подключён. Передайте данные вручную.';
+          $('issued').replaceChildren(
+            el('strong', { textContent: 'Доступ выдан' }),
+            el('dl', {}, ...rows.map(([name, value]) => el('div', {}, el('dt', { textContent: name }),
+              el('dd', {}, el('code', { className: 'zx-key', textContent: value }))))),
+            el('p', { className: 'zx-sub', textContent: `${mail}${d.password ? ' Пароль показан один раз.' : ''}` }),
+            el('button', { type: 'button', className: 'zx-btn primary', textContent: 'Скопировать всё', onclick: () => copy(text, 'Данные скопированы') }));
+          $('issued').hidden = false;
+          $('buyer-email').value = '';
+          loadStats();
+        } catch (error) { fail(error, 'issue-msg'); } finally { button.disabled = false; }
+      };
+
+      function foundItem(k) {
+        const expired = k.expires_at && new Date(k.expires_at) <= new Date();
+        const state = k.status === 'revoked' ? ['revoked', 'Заблокирован'] : expired ? ['expired', 'Истёк'] : ['active', 'Активен'];
+        const act = async (body, done) => {
+          try { await api('admin/key', { key_id: k.id, ...body }); toast(done); search(); loadStats(); } catch (error) { fail(error, 'search-msg'); }
+        };
+        const button = (label, onclick, kind = '') => el('button', { type: 'button', className: `zx-btn small ${kind}`, textContent: label, onclick });
+        const days = el('input', { className: 'zx-input days', type: 'number', min: 1, max: 3650, value: 30, 'aria-label': 'На сколько дней продлить' });
+        return el('article', { className: 'found' },
+          el('div', { className: 'zx-row' },
+            el('strong', { className: 'owner', textContent: k.owner || 'Без владельца' }),
+            el('span', { className: `zx-pill ${state[0]}`, textContent: state[1] })),
+          el('code', { className: 'zx-key', textContent: k.key_value }),
+          el('p', { className: 'zx-sub', textContent: [
+            TARIFFS[k.tariff],
+            k.expires_at ? `до ${date(k.expires_at, true)}` : 'без срока',
+            k.source === 'admin' ? 'выдан вручную' : 'куплен',
+            k.has_account ? 'есть аккаунт' : 'без аккаунта',
+            k.hwid ? `ПК ${k.hwid.slice(0, 16)}` : 'ПК не привязан',
+          ].join(', ') }),
+          el('div', { className: 'zx-row' },
+            button('Скопировать', () => copy(k.key_value, 'Ключ скопирован')),
+            ...(k.hwid ? [button('Сбросить HWID', () => confirm('Отвязать ключ от ПК?') && act({ action: 'reset_hwid' }, 'HWID сброшен'))] : []),
+            k.status === 'revoked'
+              ? button('Разблокировать', () => act({ action: 'restore' }, 'Ключ разблокирован'))
+              : button('Заблокировать', () => confirm(`Заблокировать ключ ${k.owner || ''}?`) && act({ action: 'revoke' }, 'Ключ заблокирован'), 'danger')),
+          ...(k.expires_at ? [el('div', { className: 'zx-row' }, days,
+            button('Продлить, дней', () => act({ action: 'extend', days: Number(days.value) }, 'Срок продлён')))] : []));
+      }
+
+      async function search() {
+        $('search-msg').textContent = '';
+        try {
+          const { keys } = await api(`admin/search?q=${encodeURIComponent($('query').value.trim())}`);
+          $('found').replaceChildren(...(keys.length ? keys.map(foundItem) : [el('p', { className: 'zx-sub', textContent: 'Ничего не найдено.', style: 'margin:10px 0' })]));
+        } catch (error) { $('found').replaceChildren(); fail(error, 'search-msg'); }
+      }
+      $('search-form').onsubmit = event => { event.preventDefault(); search(); };
+
+      loadStats();
+      setInterval(() => { if (!$('panel').hidden && !document.hidden) loadStats(); }, 60000);
+    })();
+  </script>
+</body>
+</html>

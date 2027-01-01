@@ -1,24 +1,35 @@
 # ZXCVisuals
 
-Static site with Vercel Node.js functions, Supabase, WayForPay checkout, signed license keys, and protected account pages.
+Статический сайт с функциями Vercel (Node.js), базой Supabase, оплатой WayForPay, подписанными ключами, кабинетом игрока и VIP-админкой.
 
-## Setup
+## Настройка
 
-1. Apply `supabase/schema.sql` to a new database. For an existing database, run `supabase/migration_wayforpay_vip.sql`.
-2. Set server environment variables in Vercel: `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SUPABASE_ANON_KEY`, `SECRET_MASTER_KEY`, `WAYFORPAY_MERCHANT`, `WAYFORPAY_SECRET_KEY`, `ADMIN_EMAIL`, and a long random `ADMIN_PASSWORD`. Optional mail delivery uses `RESEND_API_KEY` and a verified `RESEND_FROM` sender.
-3. Redeploy after changing environment variables. Keep service role, signing, payment, and admin secrets server-side.
+1. Supabase -> SQL Editor: выполните целиком `supabase/schema.sql`. Скрипт подходит и для новой, и для старой базы, его можно запускать повторно.
+2. Vercel -> Settings -> Environment Variables: задайте переменные из `.env.example` и сделайте Redeploy.
+3. Supabase -> Authentication -> URL Configuration: добавьте `https://zxcvisuals-three.vercel.app/account.html` в Redirect URLs, иначе ссылка «Забыли пароль?» не откроет кабинет.
+4. Проверьте `/api/status`: `accounts` и `payments` должны быть `true`.
 
-The public checkout is priced and processed in UAH. WayForPay may let a card issuer convert a foreign card charge; the shop settlement currency and payout destination depend on the merchant account. Apple Pay and Google Pay appear only when enabled and available for the card. RUB and SBP are not offered.
+Секреты хранятся только в переменных окружения. `SECRET_MASTER_KEY` должен соответствовать публичному ключу лаунчера, иначе сервер откажется выдавать ключи и принимать оплату.
 
-## Pages and endpoints
+## Оплата
 
-- `/` displays the pricing and checkout.
-- `/admin.html` is protected by the `ADMIN_EMAIL` and `ADMIN_PASSWORD` environment values. It creates a Supabase Auth account, assigns a signed key, and returns a one-time password recovery link. If Resend is configured, the link and key are emailed instead.
-- `/account.html` signs users in through Supabase Auth and displays assigned access.
-- `POST /api/create-payment` creates a fixed-price UAH WayForPay invoice.
-- `POST /api/webhook` verifies the WayForPay HMAC signature and atomically records successful payment and the signed key.
-- `GET /api/check-order?order_id=<uuid>` returns the paid order key to its private receipt page.
-- `POST /api/admin/login`, `/api/admin/issue`, and `/api/admin/logout` serve the VIP page.
-- `POST /api/account/login` serves the account page.
+Тарифы заданы в `PLANS` (`api/_lib.js`): 99 / 169 / 399 грн, витрина в рублях 250 / 420 / 990 ₽. При изменении обновите и цены в `index.html`.
 
-Prices are fixed on the server: 99, 169, and 399 UAH. Change `PLANS` in `api/create-payment.js` with the visible prices in `index.html` when updating them.
+В документации WayForPay основная валюта заказа — UAH, RUB там нет. Поэтому при выборе рублей покупатель видит цену в ₽, а списывается фиксированный эквивалент тарифа в гривнах. Выбранная валюта и цена сохраняются в заказе.
+
+## API
+
+| Путь | Назначение |
+| --- | --- |
+| `POST /api/create-payment` | создаёт заказ и возвращает подписанную форму WayForPay |
+| `POST /api/webhook` | проверяет подпись, выдаёт ключ, при возврате денег отзывает его |
+| `/api/payment-return` | возвращает покупателя на `/?order_id=...` |
+| `GET /api/check-order?order_id=` | статус заказа и ключ |
+| `GET /api/status` | данные для виджета статуса |
+| `POST /api/license` | онлайн-проверка ключа для лаунчера |
+| `/api/account/*` | `register`, `login`, `logout`, `me`, `claim`, `hwid-reset`, `forgot`, `set-password` |
+| `/api/admin/*` | `login`, `logout`, `stats`, `search`, `issue`, `key` |
+
+## Подключение лаунчера к онлайн-проверке
+
+Сейчас лаунчер проверяет ключ офлайн: по подписи и записи в реестре. Чтобы блокировка, продление и сброс HWID действовали в игре, он должен отправлять `POST /api/license` с телом `{"key": "...", "hwid": "<64 hex из _hwid()>"}`. Успех: `{"ok": true, "tariff", "expires_at", "now"}`. Отказ: HTTP 403 и `code` из `not_found`, `revoked`, `expired`, `other_pc`.
