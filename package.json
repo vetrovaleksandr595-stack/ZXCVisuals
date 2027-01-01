@@ -1,0 +1,7 @@
+{
+  "name": "zxcvisuals-site",
+  "private": true,
+  "engines": {
+    "node": "20.x"
+  }
+}

@@ -2193,7 +2193,6 @@
           <div class="currency-switcher-wrap reveal">
             <div class="currency-switcher" role="group" aria-label="Переключатель валюты">
               <button type="button" class="currency-btn active" data-currency="UAH" aria-pressed="true">🇺🇦 Гривны (UAH)</button>
-              <button type="button" class="currency-btn" data-currency="RUB" aria-pressed="false">🇷🇺 Рубли (RUB)</button>
             </div>
           </div>
 
@@ -2203,7 +2202,7 @@
               <span class="pricing-tier-label">Старт</span>
               <h3>30 дней</h3>
               <div class="pricing-price">
-                <span class="price-amount" data-price-uah="99 грн" data-price-rub="250 ₽">99 грн</span>
+                <span class="price-amount" data-price-uah="99 грн">99 грн</span>
                 <span class="price-period">/ мес</span>
               </div>
               <div class="pricing-sub">Полный доступ на 1 месяц</div>
@@ -2224,10 +2223,10 @@
               <button
                 type="button"
                 class="btn-shimmer btn-secondary pricing-btn buy-btn"
+                data-tariff="30"
                 data-plan-name="30 дней"
                 data-plan-desc="Полный доступ ко всем визуалам на 30 дней"
                 data-uah="99 грн"
-                data-rub="250 ₽"
               >
                 Купить
               </button>
@@ -2239,7 +2238,7 @@
               <span class="pricing-tier-label">Выгода</span>
               <h3>90 дней</h3>
               <div class="pricing-price">
-                <span class="price-amount" data-price-uah="169 грн" data-price-rub="420 ₽">169 грн</span>
+                <span class="price-amount" data-price-uah="169 грн">169 грн</span>
                 <span class="price-period">/ 3 мес</span>
               </div>
               <div class="pricing-sub">Экономия более 40%</div>
@@ -2260,10 +2259,10 @@
               <button
                 type="button"
                 class="btn-shimmer btn-primary pricing-btn buy-btn"
+                data-tariff="90"
                 data-plan-name="90 дней"
                 data-plan-desc="Всё из 30 дней + приоритетная поддержка и бета-доступ"
                 data-uah="169 грн"
-                data-rub="420 ₽"
               >
                 Купить
               </button>
@@ -2274,7 +2273,7 @@
               <span class="pricing-tier-label">Максимум</span>
               <h3>Навсегда (Lifetime)</h3>
               <div class="pricing-price">
-                <span class="price-amount" data-price-uah="399 грн" data-price-rub="990 ₽">399 грн</span>
+                <span class="price-amount" data-price-uah="399 грн">399 грн</span>
                 <span class="price-period">/ навсегда</span>
               </div>
               <div class="pricing-sub">Один платёж — без продлений</div>
@@ -2295,10 +2294,10 @@
               <button
                 type="button"
                 class="btn-shimmer btn-secondary pricing-btn buy-btn"
+                data-tariff="forever"
                 data-plan-name="Навсегда (Lifetime)"
                 data-plan-desc="Вечный доступ + эксклюзивная роль в Discord и пресеты"
                 data-uah="399 грн"
-                data-rub="990 ₽"
               >
                 Купить
               </button>
@@ -2573,6 +2572,7 @@
       <div class="container footer-inner">
         <div class="footer-copy">
           <strong>ZXCVisuals © 2026</strong> • Создано vetrovaleksandr595-stack
+          <span style="display:block;margin-top:8px;font-size:.8rem"><a href="/account.html">Личный кабинет</a> · <a href="/admin.html">VIP-Кабинет Разработчика</a></span>
         </div>
 
         <div class="social-links">
@@ -2637,7 +2637,7 @@
     <div class="modal-card purchase-card">
       <button type="button" class="modal-close" id="close-purchase-modal" aria-label="Закрыть">&times;</button>
       <h3 id="purchase-modal-title" style="margin-bottom:4px;">Оформление доступа</h3>
-      <p style="margin-bottom:16px;">Выбери удобный способ оплаты — ключ активации придёт моментально после подтверждения.</p>
+      <p style="margin-bottom:16px;">Защищённая оплата WayForPay. Сумма списывается в гривнах; доступные способы зависят от карты и настроек магазина.</p>
 
       <div class="purchase-summary">
         <div>
@@ -2648,29 +2648,14 @@
       </div>
 
       <span class="modal-section-label">Способ оплаты</span>
-      <div class="pay-methods-grid" id="pay-methods-grid">
-        <button type="button" class="pay-option active" data-method="Visa">
-          <span class="pay-option-dot"></span><span>Visa</span>
-        </button>
-        <button type="button" class="pay-option" data-method="Mastercard">
-          <span class="pay-option-dot"></span><span>Mastercard</span>
-        </button>
-        <button type="button" class="pay-option" data-method="Apple Pay / Google Pay">
-          <span class="pay-option-dot"></span><span>Apple Pay / Google Pay</span>
-        </button>
-        <button type="button" class="pay-option" data-method="СБП">
-          <span class="pay-option-dot"></span><span>СБП</span>
-        </button>
-        <button type="button" class="pay-option" data-method="Монобанк / Приват24">
-          <span class="pay-option-dot"></span><span>Монобанк / Приват24</span>
-        </button>
-        <button type="button" class="pay-option" data-method="Криптовалюта (USDT)">
-          <span class="pay-option-dot"></span><span>Криптовалюта (USDT)</span>
-        </button>
+      <div class="pay-methods-grid" aria-label="Способы оплаты">
+        <div class="pay-option active" aria-current="true"><span class="pay-option-dot"></span> Visa / Mastercard</div>
+        <div class="pay-option"><span class="pay-option-dot"></span> Apple Pay / Google Pay*</div>
       </div>
+      <p style="font-size:.76rem;color:var(--text-dim);margin:-8px 0 14px;">* Если кошелёк доступен для вашей карты и включён у платёжного провайдера.</p>
 
-      <label class="modal-section-label" for="buyer-contact">Discord или Email для получения ключа</label>
-      <input type="text" id="buyer-contact" class="purchase-input" placeholder="Например: @vetrovaleksandr595-stack или name@mail.com" maxlength="80" />
+      <label class="modal-section-label" for="buyer-contact">Email для заказа и счёта</label>
+      <input type="email" id="buyer-contact" class="purchase-input" placeholder="name@mail.com" maxlength="254" autocomplete="email" />
 
       <div class="checkout-confirm" id="checkout-confirm"></div>
 
@@ -3182,9 +3167,7 @@
       });
 
       /* ================= PRICING CURRENCY & PURCHASE MODAL ================= */
-      let currentCurrency = 'UAH';
       let selectedPlan = null;
-      let selectedPayMethod = 'Visa';
 
       const purchaseModal = document.getElementById('purchase-modal');
       const modalPlanName = document.getElementById('modal-plan-name');
@@ -3194,42 +3177,17 @@
       const checkoutConfirm = document.getElementById('checkout-confirm');
       const confirmPurchaseBtn = document.getElementById('confirm-purchase-btn');
 
-      function updateCurrencyUI(currency) {
-        currentCurrency = currency === 'RUB' ? 'RUB' : 'UAH';
-        document.querySelectorAll('.currency-btn').forEach(btn => {
-          const isActive = btn.getAttribute('data-currency') === currentCurrency;
-          btn.classList.toggle('active', isActive);
-          btn.setAttribute('aria-pressed', String(isActive));
-        });
-        document.querySelectorAll('.price-amount').forEach(el => {
-          el.textContent = currentCurrency === 'RUB'
-            ? el.getAttribute('data-price-rub')
-            : el.getAttribute('data-price-uah');
-        });
-        if (selectedPlan) {
-          modalPlanPrice.textContent = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
-        }
-      }
-
-      document.querySelectorAll('.currency-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const curr = btn.getAttribute('data-currency');
-          updateCurrencyUI(curr);
-          showToast(curr === 'UAH' ? 'Валюта: Гривны (UAH)' : 'Валюта: Рубли (RUB)');
-        });
-      });
-
       document.querySelectorAll('.buy-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           selectedPlan = {
+            tariff: btn.getAttribute('data-tariff'),
             name: btn.getAttribute('data-plan-name'),
             desc: btn.getAttribute('data-plan-desc'),
-            uah: btn.getAttribute('data-uah'),
-            rub: btn.getAttribute('data-rub')
+            uah: btn.getAttribute('data-uah')
           };
           modalPlanName.textContent = `Тариф: ${selectedPlan.name}`;
           modalPlanDesc.textContent = selectedPlan.desc;
-          modalPlanPrice.textContent = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
+          modalPlanPrice.textContent = selectedPlan.uah;
           checkoutConfirm.classList.remove('visible');
           checkoutConfirm.innerHTML = '';
           confirmPurchaseBtn.textContent = 'Перейти к оплате и получению ключа';
@@ -3237,38 +3195,92 @@
         });
       });
 
-      document.querySelectorAll('#pay-methods-grid .pay-option').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('#pay-methods-grid .pay-option').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          selectedPayMethod = btn.getAttribute('data-method');
-          checkoutConfirm.classList.remove('visible');
-        });
-      });
-
-      const closePurchaseModal = () => purchaseModal.classList.remove('open');
+      const closePurchaseModal = () => {
+        purchaseModal.classList.remove('open');
+        confirmPurchaseBtn.hidden = false;
+      };
       document.getElementById('close-purchase-modal').addEventListener('click', closePurchaseModal);
       purchaseModal.addEventListener('click', e => {
         if (e.target === purchaseModal) closePurchaseModal();
       });
 
-      confirmPurchaseBtn.addEventListener('click', () => {
+      confirmPurchaseBtn.addEventListener('click', async () => {
         if (!selectedPlan) return;
-        const contact = buyerContactInput.value.trim();
-        if (!contact) {
+        const email = buyerContactInput.value.trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           buyerContactInput.focus();
-          showToast('Укажи Discord или Email для получения ключа');
+          showToast('Укажи корректный Email для заказа');
           return;
         }
-        const price = currentCurrency === 'RUB' ? selectedPlan.rub : selectedPlan.uah;
-        const orderId = 'ZXC-' + Math.random().toString(36).slice(2, 8).toUpperCase();
-        checkoutConfirm.innerHTML =
-          `Заказ <strong>${orderId}</strong> сформирован.<br>` +
-          `Тариф: <strong>${selectedPlan.name}</strong> (${price}) • Оплата: <strong>${selectedPayMethod}</strong>.<br>` +
-          `После перевода ключ будет отправлен на <strong>${contact.replace(/[<>&"']/g, '')}</strong> через нашего бота в Discord.`;
+        confirmPurchaseBtn.disabled = true;
+        confirmPurchaseBtn.textContent = 'Создаём счёт…';
+        checkoutConfirm.textContent = '';
         checkoutConfirm.classList.add('visible');
-        showToast(`Заказ ${orderId} готов к оплате`);
+        try {
+          const response = await fetch('/api/create-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tariff: selectedPlan.tariff, currency: 'UAH', email })
+          });
+          const result = await response.json();
+          if (!response.ok || !result.payment_url || !result.order_id) {
+            throw new Error(result.error || 'Не удалось создать счёт');
+          }
+          window.location.assign(result.payment_url);
+        } catch (error) {
+          checkoutConfirm.textContent = error.message || 'Не удалось создать счёт. Попробуй ещё раз.';
+          confirmPurchaseBtn.disabled = false;
+          confirmPurchaseBtn.textContent = 'Перейти к оплате и получению ключа';
+        }
       });
+
+      const orderIdFromUrl = new URLSearchParams(window.location.search).get('order_id');
+      if (orderIdFromUrl && /^[0-9a-f-]{36}$/i.test(orderIdFromUrl)) {
+        purchaseModal.classList.add('open');
+        modalPlanName.textContent = 'Проверка заказа';
+        modalPlanDesc.textContent = 'После подтверждения платежа ключ появится ниже.';
+        confirmPurchaseBtn.hidden = true;
+        checkoutConfirm.classList.add('visible');
+        checkoutConfirm.textContent = 'Проверяем подтверждение оплаты…';
+        (async () => {
+          for (let attempt = 0; attempt < 90; attempt++) {
+            try {
+              const response = await fetch(`/api/check-order?order_id=${encodeURIComponent(orderIdFromUrl)}`, { cache: 'no-store' });
+              const result = await response.json();
+              if (response.ok && result.status === 'paid' && result.key) {
+                checkoutConfirm.textContent = '';
+                const message = document.createElement('p');
+                message.textContent = 'Оплата подтверждена. Сохрани лицензионный ключ:';
+                const key = document.createElement('code');
+                key.style.display = 'block';
+                key.style.margin = '12px 0';
+                key.style.wordBreak = 'break-all';
+                key.textContent = result.key;
+                const copy = document.createElement('button');
+                copy.type = 'button';
+                copy.className = 'btn-shimmer btn-secondary';
+                copy.textContent = 'Скопировать ключ';
+                copy.addEventListener('click', async () => {
+                  try {
+                    await navigator.clipboard.writeText(result.key);
+                    copy.textContent = 'Скопировано';
+                  } catch (_) {
+                    copy.textContent = 'Выдели и скопируй ключ';
+                  }
+                });
+                checkoutConfirm.append(message, key, copy);
+                return;
+              }
+              if (response.ok && ['failure', 'failed', 'expired', 'reversed'].includes(result.status)) {
+                checkoutConfirm.textContent = 'Платёж не завершён. Закрой окно и начни оформление заново.';
+                return;
+              }
+            } catch (_) {}
+            await new Promise(resolve => setTimeout(resolve, 3000));
+          }
+          checkoutConfirm.textContent = 'Подтверждение пока не пришло. Перезагрузи страницу позже, чтобы проверить заказ ещё раз.';
+        })();
+      }
 
       /* ================= SCROLL REVEAL ================= */
       const revealObserver = new IntersectionObserver(entries => {
