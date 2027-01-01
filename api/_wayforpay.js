@@ -7,6 +7,16 @@ function sign(fields) {
     .digest('hex');
 }
 
-const configured = () => Boolean(process.env.WAYFORPAY_MERCHANT && process.env.WAYFORPAY_SECRET_KEY);
+// Секрет демо-магазинов WayForPay (test_merch_n1 и подобных) опубликован в их документации:
+// с ним любой может подделать вебхук и получить ключ. Такой магазин считаем не настроенным.
+function configured() {
+  const merchant = (process.env.WAYFORPAY_MERCHANT || '').trim();
+  if (!merchant || !process.env.WAYFORPAY_SECRET_KEY) return false;
+  if (/^test_merch/i.test(merchant)) {
+    console.error('WAYFORPAY_MERCHANT is a public demo merchant: payments are disabled');
+    return false;
+  }
+  return true;
+}
 
 module.exports = { sign, configured };
